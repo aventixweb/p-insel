@@ -24,3 +24,12 @@ Unbenanntes_Projekt*
 /schwarz weiß/
 /bilder bunt HP/
 *_n.jpg
+
+# Alle Rohdateien im Hauptordner (die Website nutzt nur img/ und fonts/)
+/*.jpg
+/*.jpeg
+/*.JPG
+/*.JPEG
+/*.png
+/*.pdf
+/coverup */
