@@ -406,7 +406,7 @@
           canvas.toBlob(blob => {
             if (!blob || blob.size >= file.size) { resolve(file); return; }   // kein Gewinn → Original
             resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
-          }, 'image/jpeg', 0.72);
+          }, 'image/jpeg', 0.8);
         } catch (_) { URL.revokeObjectURL(url); resolve(file); }
       };
       img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
@@ -430,7 +430,10 @@
       warn += `<p style="color:#ff9a9a;font-size:.8rem;margin:.5rem 0 0;">${en ? `Please attach a maximum of ${MAX_FILES} images.` : `Bitte höchstens ${MAX_FILES} Bilder anhängen.`}</p>`;
     if (total > MAX_TOTAL_BYTES)
       warn += `<p style="color:#ff9a9a;font-size:.8rem;margin:.5rem 0 0;">${en ? 'Total size too large — please remove an image.' : 'Gesamtgröße zu groß — bitte ein Bild entfernen.'}</p>`;
-    fileList.innerHTML = chips + warn;
+    const within = files.filter(f => f.size <= MAX_FILE_BYTES).length;
+    const ready = Math.min(within, MAX_FILES);
+    const head = `<p class="file-ready" style="color:var(--accent);font-weight:600;font-size:.82rem;margin:.1rem 0 .5rem;">${en ? `${ready} of ${files.length} image${files.length !== 1 ? 's' : ''} ready` : `${ready} von ${files.length} Bild${files.length !== 1 ? 'ern' : ''} bereit`}</p>`;
+    fileList.innerHTML = head + chips + warn;
   }
 
   if (fileInput) {
@@ -634,17 +637,23 @@
         : 'Deine Bilder werden noch optimiert — bitte einen Moment später erneut senden.');
       return;
     }
-    /* Datei-Prüfung: zu große/zu viele Anhänge würden die FormSubmit-E-Mail lautlos scheitern lassen */
+    const setSending = () => {
+      document.getElementById('submit-label').textContent = 'Wird gesendet…';
+      document.getElementById('submit-arrow').style.display = 'none';
+      document.getElementById('submit-spinner').style.display = 'inline';
+    };
+    const form   = document.getElementById('contact-form');
     const fInput = document.getElementById('referenzbilder');
     if (fInput && fInput.files.length) {
       const en = (localStorage.getItem('pi-lang') === 'en');
-      if (fInput.files.length > 5) {
+      const files = Array.from(fInput.files);
+      if (files.length > 5) {
         e.preventDefault();
         alert(en ? 'Please attach a maximum of 5 images.' : 'Bitte höchstens 5 Bilder anhängen.');
         return;
       }
       let total = 0;
-      for (const f of fInput.files) {
+      for (const f of files) {
         total += f.size;
         if (f.size > 5 * 1024 * 1024) {
           e.preventDefault();
@@ -661,14 +670,38 @@
           : 'Die Bilder sind insgesamt zu groß. Bitte ein bis zwei entfernen, damit deine Anfrage sicher ankommt.');
         return;
       }
+      /* ── KERNFIX ──
+         FormSubmit verschickt pro Feldname nur EINE Datei. Ein einzelnes
+         <input multiple name="referenzbilder"> führt dazu, dass nur 1 Bild bei
+         Pia ankommt. Darum vor dem Versand jedes Bild in ein EIGENES Feld
+         attachment1..N aufsplitten, damit alle Bilder als Anhänge mitgehen. */
+      e.preventDefault();
+      try {
+        form.querySelectorAll('.js-attach').forEach(el => el.remove());
+        files.forEach((file, i) => {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.name = 'attachment' + (i + 1);
+          inp.className = 'js-attach';
+          inp.style.display = 'none';
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          inp.files = dt.files;
+          form.appendChild(inp);
+        });
+        fInput.disabled = true;   // Original-Multi-Feld "referenzbilder" nicht mitsenden
+      } catch (err) {
+        /* sehr alte Browser ohne DataTransfer: Aufsplitten nicht möglich →
+           Original-Feld normal mitsenden, damit der Versand nicht scheitert */
+        form.querySelectorAll('.js-attach').forEach(el => el.remove());
+        fInput.disabled = false;
+      }
+      setSending();
+      form.submit();   // nativer Versand mit getrennten Feldern → FormSubmit leitet zu ?sent=1 weiter
+      return;
     }
-    /* valid → let the form POST natively to FormSubmit (uploads files, then redirects) */
-    const label   = document.getElementById('submit-label');
-    const arrow   = document.getElementById('submit-arrow');
-    const spinner = document.getElementById('submit-spinner');
-    label.textContent = 'Wird gesendet…';
-    arrow.style.display = 'none';
-    spinner.style.display = 'inline';
+    /* keine Bilder → normaler nativer Submit */
+    setSending();
   });
   const _mob=window.matchMedia('(max-width:900px)').matches;
   const heroBg=document.querySelector('.page-hero-bg');
