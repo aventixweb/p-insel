@@ -613,7 +613,9 @@
   }
 
   /* Form submission — FormSubmit.co (native POST so file attachments work) */
+  let isSubmitting = false;   // verhindert Mehrfach-Versand: ohne das schickt jeder Klick eine komplette Anfrage (Ursache "16x die gleiche Mail")
   document.getElementById('contact-form').addEventListener('submit', function(e) {
+    if (isSubmitting) { e.preventDefault(); return; }   // es läuft schon ein Versand → weiteren Klick ignorieren
     const name  = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
     const idee  = document.getElementById('idee').value.trim();
@@ -638,6 +640,11 @@
       return;
     }
     const setSending = () => {
+      isSubmitting = true;
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      btn.style.cursor = 'not-allowed';
       document.getElementById('submit-label').textContent = 'Wird gesendet…';
       document.getElementById('submit-arrow').style.display = 'none';
       document.getElementById('submit-spinner').style.display = 'inline';
