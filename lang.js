@@ -303,6 +303,7 @@
       'kon.mandatory':    '* Pflichtfelder · Keine Weitergabe deiner Daten an Dritte',
       'kon.success.h3':   'Anfrage eingegangen!',
       'kon.success.p':    'Danke für deine Nachricht. Ich melde mich innerhalb von 1–2 Werktagen bei dir.',
+      'kon.error.p':      'Deine Anfrage konnte gerade nicht gesendet werden. Bitte versuche es in einem Moment noch einmal oder schreib mir direkt an <a href="mailto:info@p-insel.de" style="color:#ffb3b3;text-decoration:underline;">info@p-insel.de</a>.',
 
       /* ── PORTFOLIO PAGE ── */
       'p.hero.eyebrow':  'Tattoo Galerie',
@@ -444,7 +445,7 @@
       'ds.h4':             '4. Hosting',
       'ds.p4':             'Diese Website wird bei Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, USA gehostet. Beim Abruf der Website werden technisch bedingt Daten (u. a. IP-Adresse) an die Server von Netlify übertragen. Netlify ist unter dem EU-US Data Privacy Framework zertifiziert. Weitere Informationen finden Sie in der Datenschutzerklärung von Netlify unter: <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener noreferrer">https://www.netlify.com/privacy/</a>.',
       'ds.h5':             '5. Kontaktformular',
-      'ds.p5':             'Wenn Sie uns über das Kontaktformular eine Anfrage senden, werden Ihre Angaben (Name, E-Mail-Adresse, Nachricht sowie ggf. hochgeladene Referenzbilder) zur Bearbeitung der Anfrage und für etwaige Anschlussfragen gespeichert. Der Versand des Formulars erfolgt technisch über den Dienst FormSubmit (betrieben in den USA), der die Formulardaten verarbeitet und als E-Mail an uns weiterleitet; dabei werden die übermittelten Daten an Server in den USA übertragen. Weitere Informationen: <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">formsubmit.co</a>. Darüber hinaus geben wir diese Daten nicht ohne Ihre Einwilligung weiter. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragsanbahnung) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer effizienten Bearbeitung). Die Daten werden gelöscht, sobald sie für die Erreichung des Zwecks nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.',
+      'ds.p5':             'Wenn Sie uns über das Kontaktformular eine Anfrage senden, werden Ihre Angaben (Name, E-Mail-Adresse, Nachricht sowie ggf. hochgeladene Referenzbilder) zur Bearbeitung der Anfrage und für etwaige Anschlussfragen verarbeitet. Die Übertragung erfolgt verschlüsselt an eine Serverless-Funktion unseres Hosting-Anbieters Netlify (siehe Ziffer 4), die die Anfrage als E-Mail an uns zustellt. Für den E-Mail-Versand nutzen wir den Dienst Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA). Dabei werden die übermittelten Daten einschließlich etwaiger Bilder an Server in den USA übertragen und dort verarbeitet. Resend ist für uns als Auftragsverarbeiter nach Art. 28 DSGVO tätig; die Übermittlung in die USA erfolgt auf Grundlage der Standardvertragsklauseln der EU-Kommission, ergänzend ist Resend unter dem EU-US Data Privacy Framework zertifiziert. Resend setzt seinerseits Unterauftragsverarbeiter ein, unter anderem Amazon Web Services für Hosting und Versand. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragsanbahnung) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer effizienten Bearbeitung). Bei Resend gespeicherte Versand- und Protokolldaten werden dort regelmäßig nach 30 Tagen gelöscht; im Übrigen löschen wir die Daten, sobald sie für die Erreichung des Zwecks nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Darüber hinaus geben wir diese Daten nicht ohne Ihre Einwilligung weiter. Weitere Informationen: <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">resend.com</a>.',
       'ds.h6':             '6. Schriftarten (lokal gehostet)',
       'ds.p6':             'Diese Website verwendet Schriftarten (Barlow Condensed, Inter), die lokal auf unserem Server gespeichert sind. Eine Verbindung zu Servern von Google oder anderen externen Anbietern findet nicht statt.',
       'ds.h7':             '7. YouTube (Verlinkung)',
@@ -472,7 +473,7 @@
       'ds.p12':            'Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde über die Verarbeitung Ihrer personenbezogenen Daten durch uns zu beschweren. Zuständige Aufsichtsbehörde für Nordrhein-Westfalen ist:',
       'ds.p12b':           'Landesbeauftragte für Datenschutz und Informationsfreiheit NRW<br>Postfach 20 04 44, 40102 Düsseldorf<br><a href="https://www.ldi.nrw.de" target="_blank" rel="noopener noreferrer">www.ldi.nrw.de</a>',
       'ds.h13':            '14. Aktualität dieser Datenschutzerklärung',
-      'ds.p13':            'Diese Datenschutzerklärung ist aktuell gültig und datiert vom November 2026. Durch die Weiterentwicklung unserer Website kann eine Anpassung dieser Datenschutzerklärung notwendig werden.',
+      'ds.p13':            'Diese Datenschutzerklärung ist aktuell gültig und datiert vom Dezember 2026. Durch die Weiterentwicklung unserer Website kann eine Anpassung dieser Datenschutzerklärung notwendig werden.',
     },
 
     en: {
@@ -765,6 +766,7 @@
       'kon.mandatory':    '* Required fields · Your data will not be shared with third parties',
       'kon.success.h3':   'Request received!',
       'kon.success.p':    'Thanks for your message. I\'ll get back to you within 1–2 business days.',
+      'kon.error.p':      'Your request could not be sent just now. Please try again in a moment, or email me directly at <a href="mailto:info@p-insel.de" style="color:#ffb3b3;text-decoration:underline;">info@p-insel.de</a>.',
 
       /* ── PORTFOLIO PAGE ── */
       'p.hero.eyebrow':  'Tattoo Gallery',
@@ -906,7 +908,7 @@
       'ds.h4':             '4. Hosting',
       'ds.p4':             'This website is hosted by Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, USA. When the website is accessed, technical data (including the IP address) is transmitted to Netlify\'s servers. Netlify is certified under the EU-US Data Privacy Framework. For more information, please see Netlify\'s privacy policy at: <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener noreferrer">https://www.netlify.com/privacy/</a>.',
       'ds.h5':             '5. Contact form',
-      'ds.p5':             'If you send us an enquiry via the contact form, your details (name, email address, message and any uploaded reference images) will be stored for the purpose of processing the enquiry and for any follow-up questions. The form is technically sent via the service FormSubmit (operated in the USA), which processes the form data and forwards it to us by email; in doing so, the transmitted data is transferred to servers in the USA. Further information: <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">formsubmit.co</a>. Beyond this, we do not pass on this data without your consent. The legal basis is Art. 6 (1) (b) GDPR (pre-contractual measures) and Art. 6 (1) (f) GDPR (legitimate interest in efficient processing). The data is deleted as soon as it is no longer required to achieve the purpose and no statutory retention obligations prevent this.',
+      'ds.p5':             'If you send us an enquiry via the contact form, your details (name, email address, message and any uploaded reference images) are processed in order to handle the enquiry and for any follow-up questions. The data is transmitted via an encrypted connection to a serverless function of our hosting provider Netlify (see section 4), which delivers the enquiry to us by email. For sending the email we use the service Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA). In doing so, the transmitted data including any images is transferred to and processed on servers in the USA. Resend acts as our processor under Art. 28 GDPR; the transfer to the USA is based on the European Commission\'s Standard Contractual Clauses, and Resend is additionally certified under the EU-US Data Privacy Framework. Resend in turn uses sub-processors, including Amazon Web Services for hosting and delivery. The legal basis is Art. 6 (1) (b) GDPR (pre-contractual measures) and Art. 6 (1) (f) GDPR (legitimate interest in efficient processing). Dispatch and log data stored at Resend is deleted there regularly after 30 days; otherwise we delete the data as soon as it is no longer required to achieve the purpose and no statutory retention obligations prevent this. Beyond this, we do not pass on this data without your consent. Further information: <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">resend.com</a>.',
       'ds.h6':             '6. Fonts (hosted locally)',
       'ds.p6':             'This website uses fonts (Barlow Condensed, Inter) that are stored locally on our server. No connection is made to servers of Google or other external providers.',
       'ds.h7':             '7. YouTube (links)',
@@ -933,7 +935,7 @@
       'ds.p12':            'You have the right to lodge a complaint with a data protection supervisory authority about the processing of your personal data by us. The competent supervisory authority for North Rhine-Westphalia is:',
       'ds.p12b':           'Landesbeauftragte für Datenschutz und Informationsfreiheit NRW<br>Postfach 20 04 44, 40102 Düsseldorf<br><a href="https://www.ldi.nrw.de" target="_blank" rel="noopener noreferrer">www.ldi.nrw.de</a>',
       'ds.h13':            '14. Validity of this privacy policy',
-      'ds.p13':            'This privacy policy is currently valid and dated November 2026. As our website develops further, it may become necessary to amend this privacy policy.',
+      'ds.p13':            'This privacy policy is currently valid and dated December 2026. As our website develops further, it may become necessary to amend this privacy policy.',
     }
   };
 

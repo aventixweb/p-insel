@@ -177,13 +177,9 @@
 
       <!-- Form -->
       <div class="reveal contact-form-col" data-delay="1">
-        <form class="form-grid" id="contact-form" action="https://formsubmit.co/terminwunsch123@p-insel.de" method="POST" enctype="multipart/form-data" novalidate>
-          <!-- FormSubmit.co hidden fields -->
-          <input type="hidden" name="_subject" value="Neue Terminanfrage — p-insel Tattoos">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://www.p-insel.de/kontakt.html?sent=1">
-          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <form class="form-grid" id="contact-form" novalidate>
+          <!-- Honeypot gegen Bots: für echte Nutzer unsichtbar. Wird es ausgefüllt, verwirft der Server die Anfrage lautlos. -->
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="form-field" id="booking-field">
             <label class="form-label" data-i18n="kon.form.booking">Buchungsfenster</label>
             <div class="booking-status" id="booking-status">
@@ -291,6 +287,11 @@
           <h3 style="font-family:var(--font-h);font-size:1.5rem;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:.5rem;" data-i18n="kon.success.h3">Anfrage eingegangen!</h3>
           <p style="font-size:.9rem;color:var(--text-mid);line-height:1.7;" data-i18n="kon.success.p">Danke für deine Nachricht. Ich melde mich innerhalb von 1–2 Werktagen bei dir.</p>
         </div>
+
+        <!-- Error message (hidden) — kein lautloses Verschlucken: bei Problemen sieht der Nutzer diesen Hinweis -->
+        <div id="form-error" style="display:none;padding:1.2rem 1.4rem;background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.4);border-radius:6px;margin-top:1rem;">
+          <p style="font-size:.9rem;color:#ff9a9a;line-height:1.65;margin:0;" data-i18n="kon.error.p">Deine Anfrage konnte gerade nicht gesendet werden. Bitte versuche es in einem Moment noch einmal oder schreib mir direkt an <a href="mailto:info@p-insel.de" style="color:#ffb3b3;text-decoration:underline;">info@p-insel.de</a>.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -375,19 +376,18 @@
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
   /* File upload — Vorschau + clientseitige Komprimierung.
-     Grund: FormSubmit verschickt die E-Mail lautlos OHNE Anhänge (oder gar nicht),
-     wenn die Bilder zusammen zu groß sind. iPhone-Fotos (2–5 MB/Stück) sprengen das
-     schnell → genau Pias Problem. Darum jedes Bild vor dem Anhängen verkleinern,
-     damit auch mehrere Bilder zuverlässig in der Mail ankommen. */
+     Jedes Bild wird vor dem Senden verkleinert, damit der Request klein bleibt und
+     auch mehrere Bilder zuverlässig als Anhänge in Pias Mail ankommen. Der Versand
+     läuft über die eigene Netlify-Funktion (send-anfrage) und den Dienst Resend. */
   const fileInput = document.getElementById('referenzbilder');
   const fileList  = document.getElementById('file-list');
   const uploadUI  = document.getElementById('file-upload-ui');
   const MAX_FILE_BYTES  = 5 * 1024 * 1024;   // 5 MB pro Datei (Sicherheitsnetz/Anzeige)
-  const MAX_TOTAL_BYTES = 8 * 1024 * 1024;   // 8 MB Summe (Puffer unter FormSubmit-Limit)
+  const MAX_TOTAL_BYTES = 4 * 1024 * 1024;   // 4 MB Summe nach Komprimierung (hält den JSON-Request sicher unter Netlifys 6-MB-Grenze)
   const MAX_FILES = 5;                        // max. 5 Bilder
   let filesCompressing = false;
 
-  /* Bild auf max. 1600 px herunterskalieren, als JPEG (~72 %) ausgeben.
+  /* Bild auf max. 1600 px herunterskalieren, als JPEG (~80 %) ausgeben.
      Nicht dekodierbare Formate (z. B. HEIC) oder Fehler → Originaldatei behalten. */
   function compressImage(file) {
     return new Promise(resolve => {
@@ -538,7 +538,7 @@
       const wFor   = L === 'en' ? w.forEn : w.for;
       const closesMs = new Date(w.close + 'T23:59:59') - new Date();
       const { d } = formatCountdown(closesMs);
-      document.getElementById('wunschtermin-hidden').value = w.label + ' — Termine: ' + w.for;
+      document.getElementById('wunschtermin-hidden').value = w.label + ', Termine: ' + w.for;
       submitBtn.disabled = false;
       submitBtn.style.opacity = '';
       statusEl.innerHTML = `
@@ -601,114 +601,139 @@
   renderBooking();
   setInterval(renderBooking, 30000); // aktualisiert alle 30 Sekunden
 
-  /* Show success state after FormSubmit.co redirect (?sent=1) */
-  if (new URLSearchParams(window.location.search).get('sent') === '1') {
+  /* Erfolg/Fehler nach dem Absenden auf der Seite anzeigen (kein Seitenwechsel, keine fremde Fehlerseite) */
+  function showFormSuccess() {
     const form = document.getElementById('contact-form');
     const success = document.getElementById('form-success');
+    const errBox = document.getElementById('form-error');
+    if (errBox) errBox.style.display = 'none';
     if (form) form.style.display = 'none';
     if (success) {
       success.style.display = 'block';
       success.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
+  function showFormError() {
+    const errBox = document.getElementById('form-error');
+    if (errBox) { errBox.style.display = 'block'; errBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
 
-  /* Form submission — FormSubmit.co (native POST so file attachments work) */
-  let isSubmitting = false;   // verhindert Mehrfach-Versand: ohne das schickt jeder Klick eine komplette Anfrage (Ursache "16x die gleiche Mail")
-  document.getElementById('contact-form').addEventListener('submit', function(e) {
-    if (isSubmitting) { e.preventDefault(); return; }   // es läuft schon ein Versand → weiteren Klick ignorieren
+  /* Form submission — eigener Versand-Baustein (Netlify Function + Resend).
+     Kein Seitenwechsel, keine fremde Fehlerseite: Erfolg und Fehler werden auf dieser Seite angezeigt. */
+  const SEND_ENDPOINT = '/.netlify/functions/send-anfrage';
+  let isSubmitting = false;   // verhindert Mehrfach-Versand (Ursache "16x die gleiche Mail")
+
+  /* Datei als base64 einlesen (ohne data:-Präfix) */
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload  = () => { const s = String(r.result); const i = s.indexOf(','); resolve(i >= 0 ? s.slice(i + 1) : s); };
+      r.onerror = () => reject(r.error || new Error('read'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  function setSending(en) {
+    isSubmitting = true;
+    const btn = document.getElementById('submit-btn');
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; btn.style.cursor = 'not-allowed'; }
+    document.getElementById('submit-label').textContent = en ? 'Sending…' : 'Wird gesendet…';
+    document.getElementById('submit-arrow').style.display = 'none';
+    document.getElementById('submit-spinner').style.display = 'inline';
+  }
+  function resetSubmitButton(en) {
+    isSubmitting = false;
+    const btn = document.getElementById('submit-btn');
+    if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
+    document.getElementById('submit-label').textContent = en ? 'Send Request' : 'Anfrage absenden';
+    document.getElementById('submit-arrow').style.display = 'inline';
+    document.getElementById('submit-spinner').style.display = 'none';
+  }
+
+  document.getElementById('contact-form').addEventListener('submit', async function(e) {
+    e.preventDefault();                       // immer selbst per fetch versenden, nie nativer POST
+    if (isSubmitting) return;                 // es läuft schon ein Versand → ignorieren
+    const en = (localStorage.getItem('pi-lang') === 'en');
+
     const name  = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
     const idee  = document.getElementById('idee').value.trim();
     const dsgvo = document.getElementById('dsgvo').checked;
     if (!name || !email || !idee || !dsgvo) {
-      e.preventDefault();
-      alert('Bitte fülle alle Pflichtfelder aus und stimme der Datenschutzerklärung zu.');
+      alert(en ? 'Please fill in all required fields and accept the privacy policy.'
+               : 'Bitte fülle alle Pflichtfelder aus und stimme der Datenschutzerklärung zu.');
       return;
     }
     if (getBookingState().status === 'closed') {
-      e.preventDefault();
-      alert('Buchungsanfragen sind aktuell geschlossen. Bitte warte auf das nächste Buchungsfenster.');
+      alert(en ? 'Requests are currently closed. Please wait for the next booking window.'
+               : 'Buchungsanfragen sind aktuell geschlossen. Bitte warte auf das nächste Buchungsfenster.');
       return;
     }
-    /* Bilder werden gerade noch verkleinert → kurz warten, sonst gingen Originale (zu groß) raus */
     if (filesCompressing) {
-      e.preventDefault();
-      const en = (localStorage.getItem('pi-lang') === 'en');
-      alert(en
-        ? 'Your images are still being optimized — please send again in a moment.'
-        : 'Deine Bilder werden noch optimiert — bitte einen Moment später erneut senden.');
+      alert(en ? 'Your images are still being optimized — please send again in a moment.'
+               : 'Deine Bilder werden noch optimiert — bitte einen Moment später erneut senden.');
       return;
     }
-    const setSending = () => {
-      isSubmitting = true;
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.style.opacity = '0.6';
-      btn.style.cursor = 'not-allowed';
-      document.getElementById('submit-label').textContent = 'Wird gesendet…';
-      document.getElementById('submit-arrow').style.display = 'none';
-      document.getElementById('submit-spinner').style.display = 'inline';
-    };
-    const form   = document.getElementById('contact-form');
+
+    /* Bilder prüfen (Anzahl + Größe) */
     const fInput = document.getElementById('referenzbilder');
-    if (fInput && fInput.files.length) {
-      const en = (localStorage.getItem('pi-lang') === 'en');
-      const files = Array.from(fInput.files);
-      if (files.length > 5) {
-        e.preventDefault();
-        alert(en ? 'Please attach a maximum of 5 images.' : 'Bitte höchstens 5 Bilder anhängen.');
-        return;
-      }
-      let total = 0;
-      for (const f of files) {
-        total += f.size;
-        if (f.size > 5 * 1024 * 1024) {
-          e.preventDefault();
-          alert(en
-            ? `The image "${f.name}" is larger than 5 MB. Please choose a smaller file so your request arrives reliably.`
-            : `Das Bild „${f.name}" ist größer als 5 MB. Bitte ein kleineres wählen, damit deine Anfrage sicher ankommt.`);
-          return;
-        }
-      }
-      if (total > 8 * 1024 * 1024) {
-        e.preventDefault();
-        alert(en
-          ? 'The images are too large in total. Please remove one or two so your request arrives reliably.'
-          : 'Die Bilder sind insgesamt zu groß. Bitte ein bis zwei entfernen, damit deine Anfrage sicher ankommt.');
-        return;
-      }
-      /* ── KERNFIX ──
-         FormSubmit verschickt pro Feldname nur EINE Datei. Ein einzelnes
-         <input multiple name="referenzbilder"> führt dazu, dass nur 1 Bild bei
-         Pia ankommt. Darum vor dem Versand jedes Bild in ein EIGENES Feld
-         attachment1..N aufsplitten, damit alle Bilder als Anhänge mitgehen. */
-      e.preventDefault();
-      try {
-        form.querySelectorAll('.js-attach').forEach(el => el.remove());
-        files.forEach((file, i) => {
-          const inp = document.createElement('input');
-          inp.type = 'file';
-          inp.name = 'attachment' + (i + 1);
-          inp.className = 'js-attach';
-          inp.style.display = 'none';
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          inp.files = dt.files;
-          form.appendChild(inp);
-        });
-        fInput.disabled = true;   // Original-Multi-Feld "referenzbilder" nicht mitsenden
-      } catch (err) {
-        /* sehr alte Browser ohne DataTransfer: Aufsplitten nicht möglich →
-           Original-Feld normal mitsenden, damit der Versand nicht scheitert */
-        form.querySelectorAll('.js-attach').forEach(el => el.remove());
-        fInput.disabled = false;
-      }
-      setSending();
-      form.submit();   // nativer Versand mit getrennten Feldern → FormSubmit leitet zu ?sent=1 weiter
+    const files  = (fInput && fInput.files.length) ? Array.from(fInput.files) : [];
+    if (files.length > MAX_FILES) {
+      alert(en ? `Please attach a maximum of ${MAX_FILES} images.` : `Bitte höchstens ${MAX_FILES} Bilder anhängen.`);
       return;
     }
-    /* keine Bilder → normaler nativer Submit */
-    setSending();
+    let total = 0;
+    for (const f of files) {
+      total += f.size;
+      if (f.size > MAX_FILE_BYTES) {
+        alert(en ? `The image "${f.name}" is larger than 5 MB. Please choose a smaller file so your request arrives reliably.`
+                 : `Das Bild „${f.name}" ist größer als 5 MB. Bitte ein kleineres wählen, damit deine Anfrage sicher ankommt.`);
+        return;
+      }
+    }
+    if (total > MAX_TOTAL_BYTES) {
+      alert(en ? 'The images are too large in total. Please remove one or two so your request arrives reliably.'
+               : 'Die Bilder sind insgesamt zu groß. Bitte ein bis zwei entfernen, damit deine Anfrage sicher ankommt.');
+      return;
+    }
+
+    setSending(en);
+    try {
+      /* Bilder als base64 anhängen (jedes in ein eigenes Objekt → alle kommen als Anhänge an) */
+      const images = [];
+      for (let i = 0; i < files.length; i++) {
+        const b64 = await fileToBase64(files[i]);
+        images.push({ filename: files[i].name || `referenz-${i + 1}.jpg`, content: b64 });
+      }
+      const payload = {
+        name, email, idee, dsgvo: true,
+        stammkunde:    (document.querySelector('input[name="stammkunde"]:checked') || {}).value || '',
+        stil:          document.getElementById('stil').value || '',
+        groesse:       document.getElementById('groesse').value || '',
+        koerperstelle: document.getElementById('koerperstelle').value.trim(),
+        wunschtermin:  (document.getElementById('wunschtermin-hidden') || {}).value || '',
+        _honey:        (document.querySelector('input[name="_honey"]') || {}).value || '',
+        images
+      };
+
+      const resp = await fetch(SEND_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      let data = null;
+      try { data = await resp.json(); } catch (_) { /* kein JSON → als Fehler behandeln */ }
+
+      if (resp.ok && data && data.ok) {
+        showFormSuccess();
+      } else {
+        resetSubmitButton(en);
+        showFormError();
+      }
+    } catch (err) {
+      resetSubmitButton(en);
+      showFormError();
+    }
   });
   const _mob=window.matchMedia('(max-width:900px)').matches;
   const heroBg=document.querySelector('.page-hero-bg');
