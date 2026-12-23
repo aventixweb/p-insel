@@ -20,7 +20,7 @@ const MAX_IDEE_LEN    = 5000;
 // Best-effort-Ratenbegrenzer pro IP (nur innerhalb einer warmen Instanz, kein verteilter Zähler).
 const RATE = new Map();
 const RATE_WINDOW_MS = 10 * 60 * 1000;     // 10 Minuten
-const RATE_MAX       = 5;                   // max. 5 Absendungen pro IP / 10 Minuten
+const RATE_MAX       = 20;                  // max. 20 pro IP/10 Min – bremst nur echte Fluten, nie normale Nutzung, Tests oder Wiederholungen
 
 function clientIp(req, context) {
   return (context && context.ip) ||
@@ -55,11 +55,21 @@ export default async (req, context) => {
   if (req.method !== "POST") return json(405, { ok: false, error: "method" });
 
   // Herkunft prüfen (Defense in Depth; der eigentliche Schutz ist fester Empfänger + Honeypot + Rate-Limit).
-  // Erlaubt: die Live-Domain und die Netlify-Preview-Domains DIESES Projekts (…--p-insel.netlify.app),
-  // nicht aber fremde netlify.app-Seiten. Hängt nicht von CONTEXT ab (zur Laufzeit evtl. ungesetzt).
-  const where = (req.headers.get("origin") || "") + " " + (req.headers.get("referer") || "");
-  const fromSite = where.includes("p-insel.de") || where.includes("p-insel.netlify.app");
-  if (!fromSite) return json(403, { ok: false, error: "origin" });
+  // Exakter Host-Vergleich statt Teilstring (sonst rutschte z. B. "p-insel.de.fremde.example" durch).
+  // Erlaubt sind nur echte p-insel-Hosts inkl. der Preview-/Branch-Domains dieses Projekts.
+  // Fehlen BEIDE Header (manche iPhones/Datenschutz-Setups senden weder Origin noch Referer),
+  // wird NICHT blockiert – sonst sperren wir genau die Nutzer aus, die wir schützen wollen;
+  // Honeypot, Rate-Limit und fester Empfänger greifen dann weiterhin.
+  const hostOf = v => { try { return new URL(v).host.toLowerCase(); } catch { return ""; } };
+  const okHost = h => !!h && (
+    h === "p-insel.de" || h === "www.p-insel.de" || h.endsWith(".p-insel.de") ||
+    h === "p-insel.netlify.app" || h.endsWith(".p-insel.netlify.app") || h.endsWith("--p-insel.netlify.app")
+  );
+  const oHost = hostOf(req.headers.get("origin"));
+  const rHost = hostOf(req.headers.get("referer"));
+  if ((oHost || rHost) && !okHost(oHost) && !okHost(rHost)) {
+    return json(403, { ok: false, error: "origin" });
+  }
 
   let body;
   try { body = await req.json(); } catch { return json(400, { ok: false, error: "json" }); }

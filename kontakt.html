@@ -384,7 +384,7 @@
   const fileList  = document.getElementById('file-list');
   const uploadUI  = document.getElementById('file-upload-ui');
   const MAX_FILE_BYTES  = 5 * 1024 * 1024;   // 5 MB pro Datei (Sicherheitsnetz/Anzeige)
-  const MAX_TOTAL_BYTES = 4 * 1024 * 1024;   // 4 MB Summe nach Komprimierung (hält den JSON-Request sicher unter Netlifys 6-MB-Grenze)
+  const MAX_TOTAL_BYTES = 3.5 * 1024 * 1024; // 3,5 MB Summe → base64-Request ~4,7 MB, bewiesen sicher unter Netlifys 6-MB-Grenze (kein 413)
   const MAX_FILES = 5;                        // max. 5 Bilder
   let filesCompressing = false;
   let picked = [];                            // gesammelte, komprimierte Bilder (hinzufügen statt ersetzen)
