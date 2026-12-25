@@ -1,3 +1,8 @@
+# Serverless-Funktionen (Versand-Baustein send-anfrage)
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -5,3 +10,11 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Quelltext der Funktionen nicht öffentlich ausliefern (liegt im Publish-Root).
+# Die Funktion selbst läuft unter /.netlify/functions/… und ist davon NICHT betroffen.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
